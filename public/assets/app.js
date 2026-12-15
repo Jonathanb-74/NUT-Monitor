@@ -203,6 +203,8 @@
 
     // Graduations de l'axe des temps selon la période.
     const AXIS = {
+        '1h':  { step: 600,        fmt: (d) => dfTime.format(d) },
+        '3h':  { step: 1800,       fmt: (d) => dfTime.format(d) },
         '6h':  { step: 3600,       fmt: (d) => dfTime.format(d) },
         '24h': { step: 3 * 3600,   fmt: (d) => dfTime.format(d) },
         '7d':  { step: 86400,      fmt: (d) => dfDayTime.format(d).replace(/ \d\d:\d\d$/, '') },
@@ -430,7 +432,8 @@
         const jobs = [loadStatus()];
         if (state.tab === 'dashboard') {
             jobs.push(loadStats());
-            if (state.period === '6h' || state.period === '24h') jobs.push(loadSeries());
+            // Périodes courtes : la courbe avance à chaque rafraîchissement.
+            if (['1h', '3h', '6h', '24h'].includes(state.period)) jobs.push(loadSeries());
         }
         if (state.tab === 'events' && state.eventsPage === 1) jobs.push(loadEvents());
         return Promise.all(jobs);

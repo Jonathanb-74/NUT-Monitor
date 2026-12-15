@@ -14,7 +14,9 @@ final class Repository
 {
     /** Périodes des graphiques : durée (s) et pas de regroupement (s). */
     public const PERIODS = [
-        '6h'  => ['duration' => 6 * 3600,    'step' => 0],     // 0 = intervalle de collecte
+        '1h'  => ['duration' => 3600,        'step' => 0],     // 0 = intervalle de collecte
+        '3h'  => ['duration' => 3 * 3600,    'step' => 0],
+        '6h'  => ['duration' => 6 * 3600,    'step' => 60],
         '24h' => ['duration' => 86400,       'step' => 120],
         '7d'  => ['duration' => 7 * 86400,   'step' => 900],
         '30d' => ['duration' => 30 * 86400,  'step' => 3600],
@@ -113,7 +115,8 @@ final class Repository
     public function series(string $ident, string $period): array
     {
         $def = self::PERIODS[$period];
-        $step = $def['step'] ?: $this->config->interval;
+        // Jamais plus fin que l'intervalle de collecte (sinon chaque point serait vu comme un trou).
+        $step = max($def['step'], $this->config->interval);
         $now = time();
         $from = $now - $def['duration'];
         $upsId = $this->upsId($ident);

@@ -37,7 +37,11 @@ $boot = json_encode(
     ['ups' => $upsList, 'interval' => $interval, 'timezone' => $timezone],
     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
 );
-$assetVersion = (string) @filemtime(__DIR__ . '/assets/app.js');
+/** URL d'un fichier de assets/ avec sa date de modification, pour contourner le cache navigateur. */
+function asset(string $file): string
+{
+    return 'assets/' . $file . '?v=' . (string) @filemtime(__DIR__ . '/assets/' . $file);
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -45,7 +49,7 @@ $assetVersion = (string) @filemtime(__DIR__ . '/assets/app.js');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NUT Monitor</title>
-    <link rel="stylesheet" href="assets/style.css?v=<?= e($assetVersion) ?>">
+    <link rel="stylesheet" href="<?= e(asset('style.css')) ?>">
 </head>
 <body>
 <header class="top">
@@ -116,6 +120,8 @@ $assetVersion = (string) @filemtime(__DIR__ . '/assets/app.js');
                 </label>
             <?php endif; ?>
             <div class="segmented" id="period" role="group" aria-label="Période">
+                <button type="button" data-period="1h">1 h</button>
+                <button type="button" data-period="3h">3 h</button>
                 <button type="button" data-period="6h">6 h</button>
                 <button type="button" data-period="24h" class="active">24 h</button>
                 <button type="button" data-period="7d">7 j</button>
@@ -205,7 +211,7 @@ $assetVersion = (string) @filemtime(__DIR__ . '/assets/app.js');
 </main>
 
 <script type="application/json" id="boot"><?= $boot ?></script>
-<script src="assets/chart.umd.min.js"></script>
-<script src="assets/app.js?v=<?= e($assetVersion) ?>"></script>
+<script src="<?= e(asset('chart.umd.min.js')) ?>"></script>
+<script src="<?= e(asset('app.js')) ?>"></script>
 </body>
 </html>

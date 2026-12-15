@@ -44,6 +44,9 @@
 
 * { box-sizing: border-box; }
 
+/* L'attribut hidden doit toujours gagner, même sur un élément stylé en flex ou block. */
+[hidden] { display: none !important; }
+
 body {
     margin: 0;
     background: var(--page);

@@ -3,7 +3,7 @@
  * API JSON en lecture seule.
  *
  *   api.php?action=status
- *   api.php?action=series&ups=nas&period=24h      (6h, 24h, 7d, 30d, 1y)
+ *   api.php?action=series&ups=nas&period=24h      (1h, 3h, 6h, 24h, 7d, 30d, 1y)
  *   api.php?action=events&page=1[&ups=nas]
  *   api.php?action=stats
  *   api.php?action=details&ups=nas

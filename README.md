@@ -6,7 +6,7 @@ Supervision et historique d'onduleur(s) en PHP, à partir du serveur NUT
 - **Démon de collecte** (`bin/collector.php`) géré par supervisord : il lit les
   variables NUT toutes les 30 s, enregistre les mesures, détecte les coupures
   secteur et les pertes de liaison, puis agrège l'historique toutes les heures.
-- **Tableau de bord web** (`public/`) : état en temps réel, graphiques de 6 h à
+- **Tableau de bord web** (`public/`) : état en temps réel, graphiques de 1 h à
   1 an, journal des événements avec la durée des coupures, statistiques sur
   30 jours et toutes les variables NUT brutes.
 - PHP 8 natif, sans framework ni Composer, base **SQLite**, graphiques **Chart.js**
@@ -264,7 +264,8 @@ horaires sont combinés, puis moyennés par pas de temps :
 
 | Période | Pas |
 |---|---|
-| 6 h | chaque mesure |
+| 1 h, 3 h | chaque mesure |
+| 6 h | 1 min |
 | 24 h | 2 min |
 | 7 j | 15 min |
 | 30 j | 1 h |
@@ -278,7 +279,7 @@ comme un trou dans la courbe.
 | URL | Contenu |
 |---|---|
 | `api.php?action=status` | Dernier état de chaque onduleur |
-| `api.php?action=series&ups=nas&period=24h` | Courbes (`6h`, `24h`, `7d`, `30d`, `1y`) |
+| `api.php?action=series&ups=nas&period=24h` | Courbes (`1h`, `3h`, `6h`, `24h`, `7d`, `30d`, `1y`) |
 | `api.php?action=events&page=1[&ups=nas]` | Journal des événements, 25 par page |
 | `api.php?action=stats` | Coupures sur 30 jours : nombre, temps sur batterie, plus longue |
 | `api.php?action=details&ups=nas` | Toutes les variables NUT du dernier relevé |
