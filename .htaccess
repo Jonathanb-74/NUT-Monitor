@@ -1,0 +1,2 @@
+# Masque tous les fichiers et dossiers cachés (.git, .env…), sauf .well-known
+RedirectMatch 404 /\.(?!well-known)
