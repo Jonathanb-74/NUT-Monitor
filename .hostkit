@@ -1,0 +1,23 @@
+# NUT Monitor : PHP natif + SQLite. Pas de Laravel, Composer, npm ni MariaDB.
+
+# Démon de collecte NUT (boucle infinie ; la maintenance horaire de la base se fait dedans).
+# Pas de tâche planifiée, pas de file d'attente, pas de temps réel.
+TACHES=demon:bin/collector.php
+
+# La configuration de production est config/config.php (le projet n'utilise pas de .env) :
+# on part du modèle, à remplir ensuite (IP du NAS, identifiants NUT, onduleurs).
+PREMIERE_FOIS=[ -e config/config.php ] || cp config/config.example.php config/config.php
+# Il contient le mot de passe NUT : lisible par le compte du site seulement.
+PREMIERE_FOIS=chmod 600 config/config.php
+
+# Crée la base SQLite ou met son schéma à jour, sans contacter l'onduleur.
+# Sans effet si le schéma est déjà à jour, sans risque si le démon tourne.
+APRES=php -r '$c = require "src/bootstrap.php"; NutMonitor\Database::connect($c->database, migrate: true);'
+
+# Hors git, hors MariaDB, hors .env : la configuration (avec le mot de passe NUT)
+# et la base SQLite (historique des mesures et des événements, avec ses fichiers -wal et -shm).
+SAUVEGARDER=config/config.php
+SAUVEGARDER=data
+
+# / répond 200 même si la base est absente ou illisible ; l'API répond alors 503.
+VERIFIER=/api.php?action=status

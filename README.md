@@ -16,18 +16,19 @@ Supervision et historique d'onduleur(s) en PHP, à partir du serveur NUT
 
 1. [Prérequis](#prérequis)
 2. [Côté Synology](#côté-synology)
-3. [Installation](#installation)
-4. [Droits sur `data/`](#droits-sur-data)
-5. [Démon de collecte (supervisor)](#démon-de-collecte-supervisor)
-6. [Apache](#apache)
-7. [Configuration](#configuration)
-8. [Fonctionnement](#fonctionnement)
-9. [Dépannage](#dépannage)
+3. [Production avec hostkit](#production-avec-hostkit)
+4. [Installation manuelle](#installation)
+5. [Droits sur `data/`](#droits-sur-data)
+6. [Démon de collecte (supervisor)](#démon-de-collecte-supervisor)
+7. [Apache](#apache)
+8. [Configuration](#configuration)
+9. [Fonctionnement](#fonctionnement)
+10. [Dépannage](#dépannage)
 
 ## Prérequis
 
 - PHP 8.1 ou plus récent en ligne de commande et pour Apache (mod_php ou PHP-FPM).
-- Extension **`pdo_sqlite`** (seule extension obligatoire).
+- Extensions **`pdo_sqlite`** et **`mbstring`** (obligatoires).
 - Extension `pcntl` (CLI) conseillée, pour un arrêt propre du démon. Sans elle,
   le démon fonctionne mais il est tué net à l'arrêt.
 - Apache 2.4 et supervisor.
@@ -35,8 +36,8 @@ Supervision et historique d'onduleur(s) en PHP, à partir du serveur NUT
 Sur Debian / Ubuntu :
 
 ```bash
-sudo apt install php-cli php-sqlite3 supervisor
-php -m | grep -E 'pdo_sqlite|pcntl'    # les deux doivent apparaître
+sudo apt install php-cli php-sqlite3 php-mbstring supervisor
+php -m | grep -E 'pdo_sqlite|mbstring|pcntl'    # les trois doivent apparaître
 ```
 
 ## Côté Synology
@@ -56,10 +57,46 @@ mot de passe `secret`.
 > Si un pare-feu est actif sur le NAS (Sécurité → Pare-feu), autoriser aussi le
 > port 3493 depuis l'IP du serveur web.
 
+## Production avec hostkit
+
+Le fichier `.hostkit` à la racine décrit l'installation à hostkit : le démon de
+collecte, la création de `config/config.php` à partir du modèle, la création ou
+la mise à jour du schéma SQLite, les éléments à sauvegarder et la page à vérifier
+(`/api.php?action=status`). hostkit sert le dossier `public/`.
+
+**Respecter cet ordre :**
+
+1. **Installer le projet avec hostkit.** Il crée `config/config.php` à partir de
+   `config/config.example.php` et prépare la base SQLite dans `data/`. Il ne
+   démarre pas le démon.
+2. **Remplir `config/config.php`** : IP du NAS, utilisateur et mot de passe NUT,
+   libellé de chaque onduleur (voir [Configuration](#configuration)). Le projet
+   n'utilise pas de `.env` : c'est ce fichier qui fait office de configuration
+   de production. Tester ensuite l'accès au NAS :
+   `php bin/test-connection.php`.
+3. **Lancer le démon** depuis hostkit, seulement une fois la configuration remplie.
+   Sinon, il interrogerait l'adresse d'exemple et enregistrerait un faux
+   événement « Onduleur injoignable ».
+
+Le démon ne relit pas `config/config.php` à chaud : après une modification,
+redémarrez-le.
+
+Côté serveur, il faut les extensions PHP `pdo_sqlite` et `mbstring`, ainsi que
+`pcntl` en ligne de commande pour un arrêt propre du démon. Il faut aussi que
+le serveur joigne le NAS sur le port TCP 3493 (voir [Côté Synology](#côté-synology)).
+Le site ne demande aucune connexion : protégez-le, par exemple derrière une
+authentification en amont.
+
+Les fichiers de `deploy/` et les sections suivantes (installation manuelle,
+droits, supervisor, Apache) ne servent pas avec hostkit. N'installez surtout pas
+le fichier supervisor en plus : deux démons enregistreraient chaque mesure en
+double.
+
 ## Installation
 
-Les exemples supposent le projet installé dans `/opt/nut-monitor`. Adapter les
-chemins sinon, y compris dans les fichiers de `deploy/`.
+Installation manuelle, sans hostkit. Les exemples supposent le projet installé
+dans `/opt/nut-monitor`. Adapter les chemins sinon, y compris dans les fichiers
+de `deploy/`.
 
 ```bash
 # 1. Récupérer le projet
